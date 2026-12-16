@@ -1,10 +1,10 @@
 export type BeforeAgentStartEvent = {
-  systemPrompt: string;
+  systemPrompt: string | string[];
   prompt?: string;
 };
 
 export type BeforeAgentStartResult = {
-  systemPrompt?: string;
+  systemPrompt?: string | string[];
 };
 
 export type PiUI = {

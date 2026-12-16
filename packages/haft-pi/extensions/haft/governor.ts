@@ -1,18 +1,15 @@
 import { bridgeFor } from "./bridge.ts";
 
 export function composeGovernedSystemPrompt(
-  currentSystemPrompt: string,
+  currentSystemPrompt: string | string[],
   status: string
-): string {
+): string | string[] {
   const guidance = renderPromptGovernorBlock(status);
-  const parts = [
-    currentSystemPrompt,
-    guidance
-  ];
-  return parts
+  const parts = (Array.isArray(currentSystemPrompt) ? currentSystemPrompt : [currentSystemPrompt])
     .map((part) => part.trim())
-    .filter((part) => part.length > 0)
-    .join("\n\n");
+    .filter((part) => part.length > 0);
+  parts.push(guidance);
+  return Array.isArray(currentSystemPrompt) ? parts : parts.join("\n\n");
 }
 
 export async function fetchGovernorStatus(

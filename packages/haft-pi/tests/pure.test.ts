@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { parseResponse, toolNames, toolText } from "../extensions/haft/bridge.ts";
-import { clipText, withGovernorHeader } from "../extensions/haft/governor.ts";
+import { clipText, composeGovernedSystemPrompt, withGovernorHeader } from "../extensions/haft/governor.ts";
 import { findHaftProjectRoot } from "../extensions/haft/project.ts";
 import {
   HAFT_MEMORY_READ_OUTPUT_CONTRACT,
@@ -27,6 +27,17 @@ test("withGovernorHeader keeps kernel headers and wraps raw text", () => {
   assert.equal(withGovernorHeader(governor), governor);
 
   assert.equal(withGovernorHeader("raw status"), "## Haft Project State\nraw status");
+});
+
+test("composeGovernedSystemPrompt appends to an array prompt and joins a string prompt", () => {
+  const guidance = composeGovernedSystemPrompt(["base prompt"], "## Haft Project State\nstatus");
+  assert.ok(Array.isArray(guidance));
+  assert.equal(guidance[0], "base prompt");
+  assert.match(String(guidance[1]), /Haft Project State/);
+
+  const single = composeGovernedSystemPrompt("base prompt", "status");
+  assert.equal(typeof single, "string");
+  assert.match(String(single), /Haft Project State/);
 });
 
 test("parseResponse tolerates non-JSON lines", () => {
